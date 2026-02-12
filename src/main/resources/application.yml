@@ -1,0 +1,15 @@
+spring:
+  application:
+    name: virtual-thread-experiment
+
+server:
+  shutdown: graceful
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+
+experiment:
+  platform-thread-pool-size: 100
