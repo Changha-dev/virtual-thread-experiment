@@ -1,6 +1,8 @@
 /target/
 /build/
 /.gradle/
+/.gradle-user-home/
+/benchmark-results/
 /.m2/
 /.idea/
 *.iml

@@ -5,6 +5,7 @@ import dev.changha.virtualthreadexperiment.dto.ExperimentResponse;
 import dev.changha.virtualthreadexperiment.dto.RequestThreadResponse;
 import dev.changha.virtualthreadexperiment.service.ExecutionMode;
 import dev.changha.virtualthreadexperiment.service.ExperimentService;
+import dev.changha.virtualthreadexperiment.service.PinningExperimentService;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import org.springframework.validation.annotation.Validated;
@@ -19,9 +20,12 @@ import org.springframework.web.bind.annotation.RestController;
 public class ExperimentController {
 
     private final ExperimentService experimentService;
+    private final PinningExperimentService pinningExperimentService;
 
-    public ExperimentController(ExperimentService experimentService) {
+    public ExperimentController(ExperimentService experimentService,
+                                PinningExperimentService pinningExperimentService) {
         this.experimentService = experimentService;
+        this.pinningExperimentService = pinningExperimentService;
     }
 
     @GetMapping("/platform")
@@ -63,5 +67,23 @@ public class ExperimentController {
 
         Thread currentThread = Thread.currentThread();
         return new RequestThreadResponse(currentThread.getName(), currentThread.isVirtual());
+    }
+
+    @GetMapping("/pinning/synchronized")
+    public ExperimentResponse runPinningWithSynchronized(
+        @RequestParam(defaultValue = "VIRTUAL") ExecutionMode mode,
+        @RequestParam(defaultValue = "1000") @Min(1) @Max(200000) int tasks,
+        @RequestParam(defaultValue = "100") @Min(1) @Max(60000) long ioBlockMillis
+    ) {
+        return pinningExperimentService.runSynchronized(mode, tasks, ioBlockMillis);
+    }
+
+    @GetMapping("/pinning/reentrant-lock")
+    public ExperimentResponse runPinningWithReentrantLock(
+        @RequestParam(defaultValue = "VIRTUAL") ExecutionMode mode,
+        @RequestParam(defaultValue = "1000") @Min(1) @Max(200000) int tasks,
+        @RequestParam(defaultValue = "100") @Min(1) @Max(60000) long ioBlockMillis
+    ) {
+        return pinningExperimentService.runReentrantLock(mode, tasks, ioBlockMillis);
     }
 }

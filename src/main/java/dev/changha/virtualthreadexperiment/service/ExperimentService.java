@@ -25,8 +25,10 @@ public class ExperimentService {
         ExecutorService executor = mode == ExecutionMode.VIRTUAL ? virtualExecutor : platformExecutor;
 
         long startNanos = System.nanoTime();
-        List<TaskSnapshot> snapshots = IntStream.range(0, taskCount)
+        List<CompletableFuture<TaskSnapshot>> futures = IntStream.range(0, taskCount)
             .mapToObj(i -> CompletableFuture.supplyAsync(() -> runSingleTask(sleepMillis), executor))
+            .toList();
+        List<TaskSnapshot> snapshots = futures.stream()
             .map(CompletableFuture::join)
             .toList();
         long elapsedMillis = (System.nanoTime() - startNanos) / 1_000_000;
